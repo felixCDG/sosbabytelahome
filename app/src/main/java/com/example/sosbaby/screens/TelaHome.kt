@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -20,6 +21,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sosbaby.R
+import java.time.LocalDate
+import java.time.YearMonth
 
 @Composable
 fun HomeScreen() {
@@ -216,11 +219,99 @@ fun CalendarSection() {
         modifier = Modifier.padding(horizontal = 32.dp)
     )
     Spacer(Modifier.height(16.dp))
-    Image(
-        painter = painterResource(id = R.drawable.ic_calendario),
-        contentDescription = "Calendário",
-        modifier = Modifier.height(150.dp)
-    )
+    @Composable
+    fun MiniCalendar() {
+        val mesAtual = YearMonth.now()
+        val primeiroDia = mesAtual.atDay(1)
+        val diasNoMes = mesAtual.lengthOfMonth()
+        val primeiroDiaSemana = primeiroDia.dayOfWeek.value % 7
+        val hoje = LocalDate.now()
+
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(Color(0xFFE8EAF6)),
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .padding(8.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                // Cabeçalho dos dias da semana
+                val diasSemana = listOf("Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    diasSemana.forEach { dia ->
+                        Text(
+                            text = dia.take(3),
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF5E5E5E)
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // Grade do calendário
+                var diaAtual = 1
+                for (semana in 0..5) {
+                    if (diaAtual > diasNoMes) break
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        for (diaSemana in 0..6) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .padding(2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if ((semana == 0 && diaSemana < primeiroDiaSemana) || diaAtual > diasNoMes) {
+                                    // Célula vazia
+                                } else {
+                                    val dia = diaAtual
+                                    val isHoje = mesAtual.atDay(dia) == hoje
+                                    val temEvento = eventosExemplo.containsKey(dia)
+
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Text(
+                                            text = dia.toString(),
+                                            fontSize = 14.sp,
+                                            fontWeight = if (isHoje) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (isHoje) Color(0xFF7986CB) else Color.Black
+                                        )
+
+                                        if (temEvento) {
+                                            Spacer(Modifier.height(2.dp))
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(6.dp)
+                                                    .clip(CircleShape)
+                                                    .background(eventosExemplo[dia] ?: Color.Gray)
+                                            )
+                                        }
+                                    }
+                                    diaAtual++
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
     Spacer(Modifier.height(8.dp))
     Button(
         onClick = {},
